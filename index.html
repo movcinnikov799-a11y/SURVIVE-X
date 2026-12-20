@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SURVIVE X</title>
+<style>
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+-webkit-tap-highlight-color:transparent;
+user-select:none;
+}
+body{
+background:#101412;
+color:white;
+font-family:Arial,sans-serif;
+overflow:hidden;
+touch-action:none;
+}
+canvas{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+z-index:0;
+}
+button{
+color:white;
+background:#242824;
+border:1px solid #ffffff35;
+border-radius:6px;
+padding:13px;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+touch-action:manipulation;
+}
+button:active{
+background:#c65319;
+}
+.screen{
+position:fixed;
+inset:0;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+background:#101410ed;
+z-index:20;
+}
+.hidden{
+display:none!important;
+}
+#menu{
+background:
+radial-gradient(ellipse at 70% 65%,#72381755,transparent 55%),
+linear-gradient(145deg,#101918,#24271d,#100e0c);
+}
+.logo{
+font-size:clamp(36px,9vw,85px);
+font-weight:1000;
+letter-spacing:5px;
+text-shadow:0 5px 20px #000;
+}
+.logo span{
+color:#ef6425;
+font-size:1.25em;
+}
+.subtitle{
+color:#acafa3;
+font-size:11px;
+letter-spacing:3px;
+margin:5px 0 22px;
+}
+.menuButton{
+width:min(300px,80vw);
+margin:5px;
+text-align:left;
+padding-left:22px;
+letter-spacing:2px;
+}
+.orange{
+background:#bc4a19;
+border-color:#ef762e;
+}
+.version{
+font-size:11px;
+color:#aaa;
+margin-top:15px;
+}
+#hud{
+position:fixed;
+inset:0;
+z-index:3;
+pointer-events:none;
+}
+#stats{
+position:absolute;
+top:10px;
+left:12px;
+width:min(145px,30vw);
+}
+.bar{
+height:16px;
+margin:3px;
+background:#0009;
+border-radius:3px;
+overflow:hidden;
+position:relative;
+}
+.fill{
+height:100%;
+width:100%;
+}
+.bar span{
+position:absolute;
+inset:0;
+padding-left:5px;
+font-size:11px;
+font-weight:bold;
+line-height:16px;
+text-shadow:1px 1px #000;
+}
+#health{background:#b73e30}
+#food{background:#d88325}
+#water{background:#328bc3}
+#energy{background:#50974c}
+#cross{
+position:absolute;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+font-size:26px;
+text-shadow:0 1px 3px #000;
+}
+#info{
+position:absolute;
+right:12px;
+top:8px;
+background:#0007;
+padding:5px 9px;
+font-size:11px;
+border-radius:4px;
+text-align:right;
+}
+#compass{
+position:absolute;
+top:10px;
+left:50%;
+transform:translateX(-50%);
+font-size:13px;
+letter-spacing:2px;
+background:#0006;
+padding:5px 14px;
+border-radius:4px;
+}
+#notice{
+position:absolute;
+top:29%;
+left:50%;
+transform:translateX(-50%);
+text-align:center;
+font-size:14px;
+background:#000a;
+border-radius:5px;
+padding:8px 16px;
+max-width:75%;
+}
+#slots{
+position:absolute;
+bottom:8px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+gap:3px;
+pointer-events:auto;
+}
+.slot{
+width:clamp(34px,6.3vw,52px);
+height:clamp(38px,7vw,55px);
+background:#171a17c9;
+border:1px solid #ffffff45;
+padding:2px;
+font-size:19px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+.slot small{
+font-size:10px;
+}
+.selected{
+border:2px solid #f37532;
+background:#743a26cc;
+}
+#controls{
+position:fixed;
+inset:0;
+z-index:2;
+pointer-events:none;
+}
+#look{
+position:absolute;
+inset:0;
+pointer-events:auto;
+touch-action:none;
+}
+#joy{
+position:absolute;
+left:6%;
+bottom:10%;
+width:118px;
+height:118px;
+background:#0004;
+border:2px solid #ffffff45;
+border-radius:50%;
+pointer-events:auto;
+touch-action:none;
+}
+#stick{
+position:absolute;
+width:48px;
+height:48px;
+left:50%;
+top:50%;
+border-radius:50%;
+background:#ffffff55;
+border:1px solid #ffffff70;
+transform:translate(-50%,-50%);
+pointer-events:none;
+}
+.action{
+position:absolute;
+width:54px;
+height:54px;
+padding:0;
+border-radius:50%;
+background:#12171386;
+border:1px solid #ffffff65;
+font-size:22px;
+display:flex;
+align-items:center;
+justify-content:center;
+pointer-events:auto;
+touch-action:none;
+}
+#attack{right:4%;bottom:28%;width:68px;height:68px}
+#jump{right:15%;bottom:33%}
+#crouch{right:14%;bottom:12%}
+#use{right:4%;bottom:8%}
+#bag{right:3%;top:18%}
+#craft{left:2%;top:29%}
+#build{left:2%;top:46%}
+#run{left:22%;bottom:24%}
+#pause{right:15%;top:5%;width:38px;height:38px;font-size:17px}
+#attack2{left:25%;top:5%}
+#aim{right:25%;top:5%}
+.panel{
+position:fixed;
+inset:0;
+background:#101411f2;
+z-index:30;
+display:flex;
+flex-direction:column;
+align-items:center;
+padding:15px;
+overflow:auto;
+touch-action:pan-y;
+}
+.panel h2{
+color:#e87537;
+font-size:21px;
+margin:8px 0 16px;
+letter-spacing:3px;
+}
+.close{
+position:fixed;
+right:12px;
+top:12px;
+z-index:40;
+padding:8px 13px;
+}
+.setting{
+width:min(420px,88vw);
+margin-bottom:14px;
+font-size:14px;
+}
+.setting input,.setting select{
+width:100%;
+margin-top:7px;
+accent-color:#e76824;
+}
+select{
+background:#262c27;
+color:white;
+padding:9px;
+border:1px solid #555;
+border-radius:5px;
+}
+.row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:8px;
+width:min(420px,90vw);
+padding:10px;
+background:#ffffff09;
+border:1px solid #ffffff20;
+margin:3px;
+border-radius:5px;
+font-size:14px;
+}
+.row button{
+padding:8px;
+font-size:12px;
+}
+#contents{
+display:flex;
+flex-direction:column;
+align-items:center;
+padding-bottom:40px;
+}
+#editBar{
+position:fixed;
+z-index:50;
+left:50%;
+bottom:5px;
+transform:translateX(-50%);
+display:flex;
+gap:5px;
+}
+#editBar button{
+font-size:12px;
+padding:9px;
+white-space:nowrap;
+}
+.editing .action,.editing #joy{
+outline:2px dashed #ff8b40;
+}
+#rotate{
+position:fixed;
+bottom:8px;
+color:#aaa;
+font-size:11px;
+}
+@media(orientation:landscape){
+#rotate{display:none}
+}
+@media(max-height:430px){
+.logo{font-size:38px}
+.subtitle{margin-bottom:8px}
+.menuButton{padding:10px 18px}
+.version{margin-top:5px}
+.action{width:45px;height:45px;font-size:18px}
+#attack{width:56px;height:56px}
+#joy{width:105px;height:105px}
+}
+</style>
+</head>
+<body>
+
+<div id="menu" class="screen">
+<div class="logo">SURVIVE <span>X</span></div>
+<div class="subtitle">ВЫЖИВАЙ • СТРОЙ • ИССЛЕДУЙ</div>
+<button class="menuButton orange" id="play">▶ ИГРАТЬ</button>
+<button class="menuButton" id="continue">↻ ПРОДОЛЖИТЬ</button>
+<button class="menuButton" id="settingsBtn">⚙ НАСТРОЙКИ</button>
+<div class="version">ALPHA 0.1.1 • ОДИНОЧНАЯ ИГРА</div>
+<div id="rotate">Для удобства поверни телефон горизонтально</div>
+</div>
+
+<div id="hud" class="hidden">
+<div id="stats">
+<div class="bar"><div class="fill" id="health"></div><span id="healthText">❤️ 100</span></div>
+<div class="bar"><div class="fill" id="food"></div><span id="foodText">🍗 100</span></div>
+<div class="bar"><div class="fill" id="water"></div><span id="waterText">💧 100</span></div>
+<div class="bar"><div class="fill" id="energy"></div><span id="energyText">⚡ 100</span></div>
+</div>
+<div id="compass">СЕВЕР</div>
+<div id="info">FPS: —</div>
+<div id="cross">+</div>
+<div id="notice" class="hidden"></div>
+<div id="slots"></div>
+</div>
+
+<div id="controls" class="hidden">
+<div id="look"></div>
+<div id="joy"><div id="stick"></div></div>
+<button class="action" id="attack">👊</button>
+<button class="action" id="attack2">👊</button>
+<button class="action" id="jump">↑</button>
+<button class="action" id="crouch">↓</button>
+<button class="action" id="use">✋</button>
+<button class="action" id="bag">🎒</button>
+<button class="action" id="craft">🔨</button>
+<button class="action" id="build">🏠</button>
+<button class="action" id="run">🏃</button>
+<button class="action" id="pause">⚙</button>
+<button class="action" id="aim">◎</button>
+</div>
+
+<div class="panel hidden" id="settings">
+<h2>НАСТРОЙКИ</h2>
+<button class="close" id="settingsClose">✕</button>
+
+<div class="setting">
+Чувствительность камеры
+<input id="sensitivity" type="range" min="0.2" max="3" step="0.1" value="1">
+</div>
+
+<div class="setting">
+Поле зрения
+<input id="fov" type="range" min="60" max="105" value="75">
+</div>
+
+<div class="setting">
+Графика
+<select id="quality">
+<option value="0.65">Низкая</option>
+<option value="0.9" selected>Средняя</option>
+<option value="1.2">Высокая</option>
+<option value="1.5">Ультра</option>
+</select>
+</div>
+
+<div class="setting">
+Ограничение FPS
+<select id="fpsLimit">
+<option value="30">30 FPS</option>
+<option value="45">45 FPS</option>
+<option value="60" selected>60 FPS</option>
+<option value="90">90 FPS</option>
+</select>
+</div>
+
+<div class="setting">
+Дальность прорисовки
+<input id="distance" type="range" min="50" max="350" value="160">
+</div>
+
+<div class="setting">
+Прозрачность кнопок
+<input id="opacity" type="range" min="20" max="100" value="85">
+</div>
+
+<div class="setting">
+Размер кнопок
+<input id="buttonSize" type="range" min="65" max="150" value="100">
+</div>
+
+<div class="setting">
+Схема управления
+<select id="layout">
+<option value="2">2 пальца</option>
+<option value="3">3 пальца</option>
+<option value="4" selected>4 пальца</option>
+</select>
+</div>
+
+<button class="menuButton" id="edit">🖐 НАСТРОИТЬ КНОПКИ</button>
+<button class="menuButton orange" id="apply">СОХРАНИТЬ</button>
+<button class="menuButton" id="exit">В ГЛАВНОЕ МЕНЮ</button>
+</div>
+
+<div id="window" class="panel hidden">
+<button class="close" id="windowClose">✕</button>
+<h2 id="windowTitle"></h2>
+<div id="contents"></div>
+</div>
+
+<div id="editBar" class="hidden">
+<button id="resetLayout">Сбросить</button>
+<button class="orange" id="saveLayout">Сохранить HUD</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>$(id).classList.remove("hidden");
+const hide=id=>$(id).classList.add("hidden");
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+function read(key,fallback){
+try{
+return JSON.parse(localStorage.getItem(key))??fallback;
+}catch(e){return fallback}
+}
+
+function write(key,value){
+try{
+localStorage.setItem(key,JSON.stringify(value));
+return true;
+}catch(e){return false}
+}
+
+let scene,camera,renderer,sun,ambient,hand;
+let initialized=false;
+let playing=false;
+let paused=false;
+let editing=false;
+let editFromMenu=false;
+let menuType="";
+let yaw=0,pitch=0;
+let moveX=0,moveZ=0;
+let vertical=0;
+let grounded=true;
+let crouched=false;
+let running=false;
+let aiming=false;
+let attackTime=0;
+let gameTime=8;
+let day=1;
+let selected=0;
+let bob=0;
+let noticeTimer;
+let currentFPS=0;
+let buildings=[];
+let resources=[];
+let groundHeight=0;
+let pos={x:0,y:1.7,z:0};
+let stats={health:100,food:100,water:100,energy:100};
+let inv={wood:0,stone:1,fiber:0,berry:3,bandage:1,axe:0,pick:0,spear:0,water:3};
+let heldAttacks=new Set();
+let seed=7194;
+const keys={};
+
+function random(){
+seed=(seed*1664525+1013904223)>>>0;
+return seed/4294967296;
+}
+
+const items={
+wood:["🪵","Дерево"],
+stone:["🪨","Камень"],
+fiber:["🌾","Волокно"],
+berry:["🫐","Ягоды"],
+bandage:["🩹","Бинт"],
+axe:["🪓","Каменный топор"],
+pick:["⛏️","Кирка"],
+spear:["🔱","Копьё"],
+water:["💧","Вода"]
+};
+
+const quick=["stone","axe","pick","spear","berry","bandage"];
+
+const recipes=[
+["axe",{wood:5,stone:3}],
+["pick",{wood:5,stone:5}],
+["spear",{wood:8,fiber:2}],
+["bandage",{fiber:3}]
+];
+
+const structures={
+floor:["Фундамент",10],
+wall:["Стена",8],
+door:["Дверная рама",10],
+roof:["Крыша",10],
+box:["Ящик",6],
+fire:["Костёр",5]
+};
+
+const controls=[
+"attack","attack2","jump","crouch","use",
+"bag","craft","build","run","pause","aim","joy"
+];
+
+const optionIds=[
+"sensitivity","fov","quality","fpsLimit",
+"distance","opacity","buttonSize","layout"
+];
+
+const savedOptions=read("sx-options",{});
+optionIds.forEach(id=>{
+if(savedOptions[id]!==undefined)$(id).value=savedOptions[id];
+});
+
+function notify(text){
+$("notice").textContent=text;
+show("notice");
+clearTimeout(noticeTimer);
+noticeTimer=setTimeout(()=>hide("notice"),2000);
+}
+
+function terrain(x,z){
+return Math.sin(x*.027)*1.5+
+Math.cos(z*.033)*1.2+
+Math.sin((x+z)*.06)*.45;
+}
+
+function initialize(){
+if(initialized)return;
+if(!window.THREE){
+alert("Не удалось загрузить 3D-библиотеку. Проверь интернет и обнови страницу.");
+return false;
+}
+
+try{
+scene=new THREE.Scene();
+camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.05,350);
+renderer=new THREE.WebGLRenderer({
+antialias:false,
+powerPreference:"high-performance"
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputEncoding=THREE.sRGBEncoding;
+document.body.appendChild(renderer.domElement);
+scene.add(camera);
+
+scene.background=new THREE.Color(0xa7c8db);
+scene.fog=new THREE.Fog(0xa7c8db,45,160);
+
+ambient=new THREE.HemisphereLight(0xbad8ff,0x67543a,1);
+scene.add(ambient);
+
+sun=new THREE.DirectionalLight(0xffe0ad,1.2);
+sun.position.set(60,80,30);
+scene.add(sun);
+
+const geo=new THREE.PlaneGeometry(480,480,140,140);
+geo.rotateX(-Math.PI/2);
+const verts=geo.attributes.position;
+const colors=[];
+
+for(let i=0;i<verts.count;i++){
+const x=verts.getX(i);
+const z=verts.getZ(i);
+const h=terrain(x,z);
+verts.setY(i,h);
+const c=new THREE.Color(h<-.9?0x9b885d:0x537342);
+c.multiplyScalar(.88+random()*.22);
+colors.push(c.r,c.g,c.b);
+}
+
+geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+geo.computeVertexNormals();
+
+const earth=new THREE.Mesh(geo,
+new THREE.MeshLambertMaterial({vertexColors:true}));
+scene.add(earth);
+
+const sea=new THREE.Mesh(
+new THREE.PlaneGeometry(900,900),
+new THREE.MeshPhongMaterial({
+color:0x287885,
+transparent:true,
+opacity:.84,
+shininess:65
+}));
+sea.rotation.x=-Math.PI/2;
+sea.position.y=-1.4;
+scene.add(sea);
+
+makeWorld();
+makeHands();
+initialized=true;
+applySettings();
+resize();
+return true;
+
+}catch(e){
+alert("Ошибка запуска 3D: "+e.message);
+return false;
+}
+}
+
+function makeWorld(){
+const dummy=new THREE.Object3D();
+
+function batch(geo,color,count){
+const mesh=new THREE.InstancedMesh(
+geo,
+new THREE.MeshLambertMaterial({color}),
+count
+);
+mesh.count=0;
+mesh.frustumCulled=false;
+scene.add(mesh);
+return mesh;
+}
+
+const trunks=batch(new THREE.CylinderGeometry(.24,.35,4.5,7),0x62432a,420);
+const leaves=batch(new THREE.ConeGeometry(1.8,4,8),0x284b29,420);
+const tops=batch(new THREE.ConeGeometry(1.35,3.2,8),0x355d30,420);
+const rocks=batch(new THREE.DodecahedronGeometry(1,0),0x737775,260);
+const bushes=batch(new THREE.IcosahedronGeometry(.68,0),0x47772c,160);
+const berries=batch(new THREE.SphereGeometry(.12,5,4),0xb72e27,500);
+const plants=batch(new THREE.ConeGeometry(.25,1,5),0x9ba44e,200);
+const grass=batch(new THREE.ConeGeometry(.09,.42,3),0x719141,3000);
+
+function add(mesh,x,y,z,s=1){
+const i=mesh.count++;
+dummy.position.set(x,y,z);
+dummy.rotation.set(0,random()*6.28,0);
+dummy.scale.setScalar(s);
+dummy.updateMatrix();
+mesh.setMatrixAt(i,dummy.matrix);
+mesh.instanceMatrix.needsUpdate=true;
+return [mesh,i];
+}
+
+function resource(type,x,z){
+const y=terrain(x,z);
+if(y<-1.2)return;
+const parts=[];
+let hp=1;
+let quantity=1;
+
+if(type==="wood"){
+const s=.8+random()*.6;
+parts.push(add(trunks,x,y+2.2*s,z,s));
+parts.push(add(leaves,x,y+4.5*s,z,s));
+parts.push(add(tops,x,y+6*s,z,s));
+hp=5;
+quantity=7;
+}
+
+if(type==="stone"){
+parts.push(add(rocks,x,y+.5,z,.7+random()*.75));
+hp=5;
+quantity=5;
+}
+
+if(type==="berry"){
+parts.push(add(bushes,x,y+.45,z));
+for(let i=0;i<3;i++){
+parts.push(add(berries,x+random()*.6-.3,y+1,z+random()*.6-.3));
+}
+hp=1;
+quantity=4;
+}
+
+if(type==="fiber"){
+parts.push(add(plants,x,y+.5,z));
+hp=1;
+quantity=4;
+}
+
+resources.push({type,x,y,z,hp,maxHp:hp,quantity,parts,dead:false});
+}
+
+resource("wood",1,-3);
+resource("stone",-2,-2);
+resource("berry",3,1);
+resource("fiber",-3,1);
+
+for(let i=0;i<390;i++){
+resource("wood",(random()-.5)*420,(random()-.5)*420);
+}
+
+for(let i=0;i<235;i++){
+resource("stone",(random()-.5)*420,(random()-.5)*420);
+}
+
+for(let i=0;i<140;i++){
+resource("berry",(random()-.5)*350,(random()-.5)*350);
+}
+
+for(let i=0;i<180;i++){
+resource("fiber",(random()-.5)*350,(random()-.5)*350);
+}
+
+for(let i=0;i<2800;i++){
+const x=(random()-.5)*330;
+const z=(random()-.5)*330;
+const y=terrain(x,z);
+if(y>-.8)add(grass,x,y+.16,z,.6+random());
+}
+
+for(let i=0;i<12;i++){
+const x=(random()-.5)*350;
+const z=(random()-.5)*350;
+if(Math.hypot(x,z)<20)continue;
+const y=terrain(x,z);
+for(let j=0;j<3;j++){
+const box=new THREE.Mesh(
+new THREE.BoxGeometry(5,2.6,2.5),
+new THREE.MeshLambertMaterial({
+color:[0x87452c,0x526467,0x6a6e45][j]
+}));
+box.position.set(x+j*5.5,y+1.3,z);
+scene.add(box);
+}
+}
+}
+
+function makeHands(){
+hand=new THREE.Group();
+
+const arm=new THREE.Mesh(
+new THREE.CylinderGeometry(.07,.095,.55,8),
+new THREE.MeshLambertMaterial({color:0x4a4936})
+);
+arm.position.set(.30,-.32,-.40);
+arm.rotation.x=1.05;
+hand.add(arm);
+
+const fist=new THREE.Mesh(
+new THREE.SphereGeometry(.105,8,6),
+new THREE.MeshLambertMaterial({color:0xa77c56})
+);
+fist.position.set(.29,-.23,-.63);
+hand.add(fist);
+
+const rock=new THREE.Mesh(
+new THREE.DodecahedronGeometry(.16,0),
+new THREE.MeshLambertMaterial({color:0x777873})
+);
+rock.position.set(.29,-.15,-.67);
+rock.name="heldRock";
+hand.add(rock);
+camera.add(hand);
+}
+
+function hideResource(r){
+r.dead=true;
+for(const [mesh,index] of r.parts){
+const matrix=new THREE.Matrix4().makeScale(0,0,0);
+mesh.setMatrixAt(index,matrix);
+mesh.instanceMatrix.needsUpdate=true;
+}
+}
+
+function nearestResource(){
+let nearest=null;
+let best=4.2;
+for(const r of resources){
+if(r.dead)continue;
+const dx=r.x-pos.x;
+const dz=r.z-pos.z;
+const d=Math.hypot(dx,dz);
+if(d>best)continue;
+const dot=(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/(d||1);
+if(dot<.15&&d>1.5)continue;
+nearest=r;
+best=d;
+}
+return nearest;
+}
+
+function hit(){
+if(paused||!playing)return;
+const r=nearestResource();
+if(!r){
+notify("Подойди ближе к ресурсу");
+return;
+}
+
+let damage=1;
+const tool=quick[selected];
+
+if(tool==="axe"&&inv.axe&&r.type==="wood")damage=3;
+if(tool==="pick"&&inv.pick&&r.type==="stone")damage=3;
+
+r.hp-=damage;
+if(r.hp<=0){
+inv[r.type]=(inv[r.type]||0)+r.quantity;
+notify("+"+r.quantity+" "+items[r.type][1]);
+hideResource(r);
+updateSlots();
+}else{
+notify(items[r.type][1]+" • "+r.hp+"/"+r.maxHp);
+}
+}
+
+function consume(type){
+if(!inv[type]){
+notify("Нет предмета");
+return;
+}
+if(type==="berry"){
+stats.food=Math.min(100,stats.food+25);
+stats.water=Math.min(100,stats.water+8);
+}else if(type==="water"){
+stats.water=Math.min(100,stats.water+40);
+}else if(type==="bandage"){
+stats.health=Math.min(100,stats.health+30);
+}else{return}
+inv[type]--;
+notify("Использовано: "+items[type][1]);
+updateSlots();
+updateHUD();
+}
+
+function interact(){
+if(terrain(pos.x,pos.z)<-1){
+stats.water=100;
+notify("Запас воды восстановлен");
+return;
+}
+if(["berry","bandage"].includes(quick[selected])){
+consume(quick[selected]);
+return;
+}
+hit();
+}
+
+function updateSlots(){
+$("slots").innerHTML="";
+quick.forEach((id,i)=>{
+const b=document.createElement("button");
+b.className="slot"+(i===selected?" selected":"");
+b.innerHTML=items[id][0]+"<small>"+(inv[id]||0)+"</small>";
+b.onclick=()=>{
+selected=i;
+updateSlots();
+notify(items[id][1]);
+};
+$("slots").appendChild(b);
+});
+if(hand){
+hand.getObjectByName("heldRock").visible=selected===0;
+}
+}
+
+function updateHUD(){
+const icons={
+health:"❤️",
+food:"🍗",
+water:"💧",
+energy:"⚡"
+};
+for(const id in stats){
+$(id).style.width=clamp(stats[id],0,100)+"%";
+$(id+"Text").textContent=icons[id]+" "+Math.round(stats[id]);
+}
+
+const hours=String(Math.floor(gameTime)).padStart(2,"0");
+const minutes=String(Math.floor(gameTime%1*60)).padStart(2,"0");
+
+$("info").innerHTML=currentFPS+" FPS<br>"+hours+":"+minutes+" • День "+day;
+
+const dirs=["С","СВ","В","ЮВ","Ю","ЮЗ","З","СЗ"];
+const a=((-yaw*180/Math.PI)%360+360)%360;
+$("compass").textContent=dirs[Math.round(a/45)%8]+" "+Math.round(a)+"°";
+}
+
+function resetInput(){
+moveX=moveZ=0;
+running=false;
+aiming=false;
+heldAttacks.clear();
+$("stick").style.transform="translate(-50%,-50%)";
+for(const k in keys)keys[k]=false;
+}
+
+function openPanel(type){
+paused=true;
+resetInput();
+menuType=type;
+show("window");
+$("contents").innerHTML="";
+$("windowTitle").textContent={
+bag:"ИНВЕНТАРЬ",
+craft:"КРАФТ",
+build:"СТРОИТЕЛЬСТВО"
+}[type];
+
+if(type==="bag"){
+for(const id in items){
+const row=document.createElement("div");
+row.className="row";
+row.innerHTML="<span>"+items[id][0]+" "+items[id][1]+" × "+(inv[id]||0)+"</span>";
+if(["berry","water","bandage"].includes(id)){
+const b=document.createElement("button");
+b.textContent="Использовать";
+b.onclick=()=>{
+consume(id);
+openPanel("bag");
+};
+row.appendChild(b);
+}
+$("contents").appendChild(row);
+}
+}
+
+if(type==="craft"){
+for(const [id,cost] of recipes){
+const row=document.createElement("div");
+row.className="row";
+const materials=Object.keys(cost).map(k=>items[k][0]+cost[k]).join(" ");
+row.innerHTML="<span>"+items[id][0]+" "+items[id][1]+"<br>"+materials+"</span>";
+
+const b=document.createElement("button");
+b.textContent="Создать";
+b.onclick=()=>{
+if(Object.keys(cost).every(k=>(inv[k]||0)>=cost[k])){
+for(const k in cost)inv[k]-=cost[k];
+inv[id]=(inv[id]||0)+1;
+updateSlots();
+b.textContent="Создано ✓";
+}else{
+b.textContent="Мало ресурсов";
+}
+};
+row.appendChild(b);
+$("contents").appendChild(row);
+}
+}
+
+if(type==="build"){
+for(const id in structures){
+const row=document.createElement("div");
+row.className="row";
+row.innerHTML="<span>"+structures[id][0]+" • 🪵 "+structures[id][1]+"</span>";
+const b=document.createElement("button");
+b.textContent="Поставить";
+b.onclick=()=>{
+const cost=structures[id][1];
+if(inv.wood<cost){
+b.textContent="Мало дерева";
+return;
+}
+inv.wood-=cost;
+place(id);
+closePanel();
+notify("Постройка: "+structures[id][0]);
+updateSlots();
+};
+row.appendChild(b);
+$("contents").appendChild(row);
+}
+}
+}
+
+function closePanel(){
+hide("window");
+paused=false;
+menuType="";
+resetInput();
+}
+
+function place(type,data=null){
+const x=data?data.x:Math.round((pos.x-Math.sin(yaw)*3)/1.5)*1.5;
+const z=data?data.z:Math.round((pos.z-Math.cos(yaw)*3)/1.5)*1.5;
+const angle=data?data.angle:Math.round(yaw/(Math.PI/2))*Math.PI/2;
+const y=terrain(x,z);
+const group=new THREE.Group();
+
+function part(w,h,d,px,py,pz,color){
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+new THREE.MeshLambertMaterial({color})
+);
+mesh.position.set(px,py,pz);
+group.add(mesh);
+}
+
+if(type==="floor"){
+part(3,.3,3,0,.15,0,0x826344);
+}
+if(type==="wall"){
+for(let i=0;i<6;i++){
+part(3,.43,.18,0,.23+i*.45,0,i%2?0x785739:0x805f40);
+}
+}
+if(type==="door"){
+part(.8,2.7,.18,-1.1,1.35,0,0x6d4d35);
+part(.8,2.7,.18,1.1,1.35,0,0x6d4d35);
+part(1.4,.4,.18,0,2.5,0,0x79563a);
+}
+if(type==="roof"){
+part(3,.2,3,0,2.8,0,0x674c34);
+}
+if(type==="box"){
+part(1.3,.8,.85,0,.4,0,0x996e40);
+part(1.37,.12,.9,0,.85,0,0x654525);
+}
+if(type==="fire"){
+part(1,.15,.25,0,.1,0,0x55331a);
+part(.25,.15,1,0,.12,0,0x55331a);
+const flame=new THREE.Mesh(
+new THREE.ConeGeometry(.32,.8,7),
+new THREE.MeshBasicMaterial({color:0xff7627})
+);
+flame.position.y=.53;
+group.add(flame);
+const light=new THREE.PointLight(0xff8833,1.2,6);
+light.position.y=1;
+group.add(light);
+}
+
+group.position.set(x,y,z);
+group.rotation.y=angle;
+scene.add(group);
+buildings.push({type,x,z,angle,group});
+}
+
+function applySettings(){
+const options={};
+optionIds.forEach(id=>options[id]=$(id).value);
+write("sx-options",options);
+
+if(renderer){
+renderer.setPixelRatio(Math.min(devicePixelRatio,+$("quality").value));
+renderer.setSize(innerWidth,innerHeight);
+camera.fov=+$("fov").value;
+camera.far=+$("distance").value+50;
+camera.updateProjectionMatrix();
+scene.fog.near=+$("distance").value*.35;
+scene.fog.far=+$("distance").value;
+}
+
+document.querySelectorAll(".action").forEach(b=>{
+b.style.opacity=+$("opacity").value/100;
+b.style.transform="scale("+(+$("buttonSize").value/100)+")";
+});
+
+$("attack2").style.display=+$("layout").value>=3?"flex":"none";
+$("aim").style.display=+$("layout").value>=4?"flex":"none";
+
+const custom=read("sx-layout",{});
+controls.forEach(id=>{
+if(custom[id]){
+const el=$(id);
+el.style.left=custom[id].x+"%";
+el.style.top=custom[id].y+"%";
+el.style.bottom="auto";
+el.style.right="auto";
+}
+});
+}
+
+function settings(){
+paused=true;
+resetInput();
+show("settings");
+$("exit").style.display=playing?"block":"none";
+}
+
+function closeSettings(){
+applySettings();
+hide("settings");
+paused=false;
+}
+
+function beginEdit(){
+editFromMenu=!playing;
+editing=true;
+paused=true;
+hide("menu");
+hide("settings");
+show("controls");
+show("editBar");
+$("controls").classList.add("editing");
+$("look").style.background=playing?"#0002":"#26312c";
+}
+
+function finishEdit(){
+const custom={};
+controls.forEach(id=>{
+const el=$(id);
+if(getComputedStyle(el).display==="none")return;
+custom[id]={
+x:el.offsetLeft/innerWidth*100,
+y:el.offsetTop/innerHeight*100
+};
+});
+write("sx-layout",custom);
+editing=false;
+hide("editBar");
+$("controls").classList.remove("editing");
+$("look").style.background="";
+if(editFromMenu){
+hide("controls");
+show("menu");
+}
+show("settings");
+}
+
+controls.forEach(id=>{
+const el=$(id);
+let drag=null;
+
+el.addEventListener("pointerdown",e=>{
+if(!editing)return;
+e.preventDefault();
+e.stopImmediatePropagation();
+drag={
+id:e.pointerId,
+x:e.clientX-el.offsetLeft,
+y:e.clientY-el.offsetTop
+};
+el.setPointerCapture(e.pointerId);
+},true);
+
+el.addEventListener("pointermove",e=>{
+if(!editing||!drag||drag.id!==e.pointerId)return;
+el.style.left=clamp(e.clientX-drag.x,0,innerWidth-el.offsetWidth)+"px";
+el.style.top=clamp(e.clientY-drag.y,0,innerHeight-el.offsetHeight)+"px";
+el.style.right="auto";
+el.style.bottom="auto";
+},true);
+
+el.addEventListener("pointerup",e=>{
+if(drag&&drag.id===e.pointerId){
+drag=null;
+e.stopImmediatePropagation();
+}
+},true);
+});
+
+$("resetLayout").onclick=()=>{
+write("sx-layout",{});
+controls.forEach(id=>{
+const el=$(id);
+el.style.left="";
+el.style.top="";
+el.style.right="";
+el.style.bottom="";
+});
+};
+
+$("saveLayout").onclick=finishEdit;
+$("edit").onclick=()=>{applySettings();beginEdit()};
+$("apply").onclick=closeSettings;
+$("settingsClose").onclick=closeSettings;
+$("settingsBtn").onclick=settings;
+$("windowClose").onclick=closePanel;
+
+function safeSave(){
+if(!playing)return;
+write("sx-save",{
+pos,stats,inv,yaw,pitch,gameTime,day,
+buildings:buildings.map(b=>({
+type:b.type,x:b.x,z:b.z,angle:b.angle
+})),
+removed:resources.map((r,i)=>r.dead?i:-1).filter(i=>i>=0)
+});
+}
+
+function start(load){
+if(!initialized&&!initialize())return;
+
+if(playing)return;
+
+const old=read("sx-save",null);
+
+if(load&&!old){
+alert("Пока нет сохранённой игры.");
+return;
+}
+
+if(!load&&old&&!confirm("Начать новую игру? Старое сохранение будет заменено."))return;
+
+if(playing===false&&window.hasStarted){
+if(!load){
+try{localStorage.removeItem("sx-save")}catch(e){}
+}
+location.reload();
+return;
+}
+
+if(load&&old){
+pos=old.pos;
+stats=old.stats;
+inv=old.inv;
+yaw=old.yaw||0;
+pitch=old.pitch||0;
+gameTime=old.gameTime??8;
+day=old.day||1;
+(old.removed||[]).forEach(i=>{
+if(resources[i])hideResource(resources[i]);
+});
+(old.buildings||[]).forEach(b=>place(b.type,b));
+}else{
+pos.y=terrain(0,0)+1.7;
+}
+
+window.hasStarted=true;
+playing=true;
+paused=false;
+hide("menu");
+hide("settings");
+show("hud");
+show("controls");
+applySettings();
+updateSlots();
+updateHUD();
+notify("Добро пожаловать в SURVIVE X");
+
+try{
+const req=document.documentElement.requestFullscreen;
+if(req){
+req.call(document.documentElement).then(()=>{
+if(screen.orientation&&screen.orientation.lock){
+screen.orientation.lock("landscape").catch(()=>{});
+}
+}).catch(()=>{});
+}
+}catch(e){}
+
+safeSave();
+}
+
+$("play").onclick=()=>start(false);
+$("continue").onclick=()=>start(true);
+
+$("exit").onclick=()=>{
+safeSave();
+location.reload();
+};
+
+let joyPointer=null;
+
+function moveJoystick(e){
+const rect=$("joy").getBoundingClientRect();
+const dx=e.clientX-rect.left-rect.width/2;
+const dy=e.clientY-rect.top-rect.height/2;
+const radius=rect.width*.33;
+const len=Math.hypot(dx,dy);
+const k=len>radius?radius/len:1;
+moveX=dx*k/radius;
+moveZ=dy*k/radius;
+$("stick").style.transform=
+"translate(-50%,-50%) translate("+
+dx*k+"px,"+dy*k+"px)";
+}
+
+$("joy").addEventListener("pointerdown",e=>{
+if(editing||paused)return;
+joyPointer=e.pointerId;
+$("joy").setPointerCapture(e.pointerId);
+moveJoystick(e);
+});
+
+$("joy").addEventListener("pointermove",e=>{
+if(!editing&&e.pointerId===joyPointer)moveJoystick(e);
+});
+
+function endJoy(e){
+if(e.pointerId!==joyPointer)return;
+joyPointer=null;
+moveX=moveZ=0;
+$("stick").style.transform="translate(-50%,-50%)";
+}
+
+$("joy").addEventListener("pointerup",endJoy);
+$("joy").addEventListener("pointercancel",endJoy);
+
+let lookPointer=null;
+let lastX=0,lastY=0;
+
+$("look").addEventListener("pointerdown",e=>{
+if(paused||editing||lookPointer!==null)return;
+lookPointer=e.pointerId;
+lastX=e.clientX;
+lastY=e.clientY;
+$("look").setPointerCapture(e.pointerId);
+});
+
+$("look").addEventListener("pointermove",e=>{
+if(e.pointerId!==lookPointer||paused||editing)return;
+const sens=+$("sensitivity").value*.004*(aiming?.5:1);
+yaw-=(e.clientX-lastX)*sens;
+pitch=clamp(pitch-(e.clientY-lastY)*sens,-1.4,1.4);
+lastX=e.clientX;
+lastY=e.clientY;
+});
+
+function endLook(e){
+if(e.pointerId===lookPointer)lookPointer=null;
+}
+
+$("look").addEventListener("pointerup",endLook);
+$("look").addEventListener("pointercancel",endLook);
+
+function button(id,down,up=()=>{}){
+const b=$(id);
+b.addEventListener("pointerdown",e=>{
+if(editing||paused||!playing)return;
+e.preventDefault();
+b.setPointerCapture(e.pointerId);
+down(e);
+});
+b.addEventListener("pointerup",up);
+b.addEventListener("pointercancel",up);
+b.addEventListener("lostpointercapture",up);
+}
+
+["attack","attack2"].forEach(id=>{
+button(id,e=>{
+heldAttacks.add(e.pointerId);
+if(attackTime<=0){
+hit();
+attackTime=.45;
+}
+},e=>heldAttacks.delete(e.pointerId));
+});
+
+button("jump",()=>{
+if(grounded){
+vertical=5.7;
+grounded=false;
+}
+});
+
+button("crouch",()=>crouched=!crouched);
+button("run",()=>running=true,()=>running=false);
+button("aim",()=>aiming=true,()=>aiming=false);
+button("use",interact);
+button("bag",()=>openPanel("bag"));
+button("craft",()=>openPanel("craft"));
+button("build",()=>openPanel("build"));
+button("pause",settings);
+
+addEventListener("keydown",e=>{
+keys[e.code]=true;
+if(e.code==="Space"&&grounded&&!paused){
+vertical=5.7;
+grounded=false;
+}
+});
+
+addEventListener("keyup",e=>keys[e.code]=false);
+
+function update(dt){
+let mx=moveX;
+let mz=moveZ;
+
+if(keys.KeyW)mz--;
+if(keys.KeyS)mz++;
+if(keys.KeyA)mx--;
+if(keys.KeyD)mx++;
+
+const len=Math.hypot(mx,mz);
+if(len>1){mx/=len;mz/=len}
+
+const sprint=(running||keys.ShiftLeft)&&stats.energy>0&&len>.1&&!crouched;
+let speed=crouched?2:sprint?7.5:4.5;
+
+stats.energy=clamp(stats.energy+(sprint?-15:10)*dt,0,100);
+
+const dx=(Math.cos(yaw)*mx+Math.sin(yaw)*mz)*speed*dt;
+const dz=(-Math.sin(yaw)*mx+Math.cos(yaw)*mz)*speed*dt;
+
+let nx=clamp(pos.x+dx,-228,228);
+let nz=clamp(pos.z+dz,-228,228);
+
+for(const b of buildings){
+if(b.type!=="wall")continue;
+const rx=nx-b.x,rz=nz-b.z;
+const lx=rx*Math.cos(b.angle)-rz*Math.sin(b.angle);
+const lz=rx*Math.sin(b.angle)+rz*Math.cos(b.angle);
+if(Math.abs(lx)<1.7&&Math.abs(lz)<.35){
+nx=pos.x;
+nz=pos.z;
+break;
+}
+}
+
+pos.x=nx;
+pos.z=nz;
+
+groundHeight=terrain(pos.x,pos.z);
+
+for(const b of buildings){
+if(b.type==="floor"&&Math.abs(pos.x-b.x)<1.5&&Math.abs(pos.z-b.z)<1.5){
+groundHeight=Math.max(groundHeight,terrain(b.x,b.z)+.3);
+}
+}
+
+const floor=groundHeight+(crouched?1.12:1.7);
+
+vertical-=15*dt;
+pos.y+=vertical*dt;
+
+if(pos.y<=floor){
+pos.y=floor;
+vertical=0;
+grounded=true;
+}else{
+grounded=false;
+}
+
+if(len>.1&&grounded)bob+=dt*(sprint?12:8);
+
+camera.position.set(
+pos.x,
+pos.y+(len>.1&&grounded?Math.sin(bob)*.035:0),
+pos.z
+);
+
+camera.rotation.order="YXZ";
+camera.rotation.set(pitch,yaw,0);
+
+const target=aiming?48:+$("fov").value;
+if(Math.abs(camera.fov-target)>.1){
+camera.fov+=(target-camera.fov)*Math.min(1,dt*12);
+camera.updateProjectionMatrix();
+}
+
+attackTime=Math.max(0,attackTime-dt);
+
+if(heldAttacks.size&&attackTime<=0){
+hit();
+attackTime=.45;
+}
+
+hand.rotation.x=attackTime>0?
+Math.sin(attackTime/.45*Math.PI)*.5:0;
+
+hand.position.y=len>.1?Math.sin(bob)*.012:0;
+
+stats.food=Math.max(0,stats.food-dt*.13);
+stats.water=Math.max(0,stats.water-dt*.18);
+
+if(stats.food<=0||stats.water<=0){
+stats.health=Math.max(0,stats.health-dt*2);
+}else if(stats.food>65&&stats.water>65){
+stats.health=Math.min(100,stats.health+dt*.25);
+}
+
+if(stats.health<=0){
+stats={health:100,food:100,water:100,energy:100};
+pos={x:0,y:terrain(0,0)+1.7,z:0};
+vertical=0;
+notify("Ты погиб. Возрождение на берегу");
+}
+
+gameTime+=dt*.025;
+if(gameTime>=24){
+gameTime-=24;
+day++;
+}
+
+const angle=gameTime/24*Math.PI*2-Math.PI/2;
+const light=Math.max(0,Math.sin(angle));
+
+sun.position.set(Math.cos(angle)*100,Math.sin(angle)*100,30);
+sun.intensity=light*1.35;
+ambient.intensity=.28+light*.85;
+
+const night=new THREE.Color(0x111a30);
+const daylight=new THREE.Color(0x9ec8df);
+night.lerp(daylight,light);
+
+scene.background.copy(night);
+scene.fog.color.copy(night);
+}
+
+function resize(){
+if(!renderer)return;
+renderer.setSize(innerWidth,innerHeight);
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+}
+
+addEventListener("resize",resize);
+
+let previous=0;
+let nextFrame=0;
+let frameCounter=0;
+let fpsStart=0;
+let hudTimer=0;
+
+function loop(now){
+requestAnimationFrame(loop);
+if(!playing||paused||editing||!renderer){
+previous=now;
+return;
+}
+
+const fps=+$("fpsLimit").value;
+const interval=1000/fps;
+
+if(now+.5<nextFrame)return;
+nextFrame=Math.max(nextFrame+interval,now);
+
+const dt=Math.min(.05,(now-previous)/1000||.016);
+previous=now;
+
+update(dt);
+renderer.render(scene,camera);
+
+frameCounter++;
+if(now-fpsStart>=1000){
+currentFPS=Math.round(frameCounter*1000/(now-fpsStart));
+frameCounter=0;
+fpsStart=now;
+}
+
+hudTimer+=dt;
+if(hudTimer>.15){
+updateHUD();
+hudTimer=0;
+}
+}
+
+setInterval(safeSave,20000);
+
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+safeSave();
+resetInput();
+}
+});
+
+addEventListener("pagehide",safeSave);
+
+applySettings();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
