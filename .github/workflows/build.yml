@@ -1,0 +1,61 @@
+name: SURVIVE X APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Install Cordova
+        run: npm install -g cordova@12
+
+      - name: Prepare SURVIVE X
+        run: |
+          cordova create game com.survivex.mobile "SURVIVE X"
+          cp index.html game/www/index.html
+          curl -fL https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js -o game/www/three.min.js
+          sed -i 's|https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js|three.min.js|g' game/www/index.html
+          cd game
+          sed -i 's|</widget>|<preference name="Orientation" value="landscape" /><preference name="Fullscreen" value="true" /></widget>|' config.xml
+          cordova platform add android@13.0.0
+
+      - name: Build APK
+        run: |
+          cd game
+          cordova build android --debug
+          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk ../SURVIVE-X.apk
+
+      - name: Download APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SURVIVE-X-APK
+          path: SURVIVE-X.apk
+          if-no-files-found: error
